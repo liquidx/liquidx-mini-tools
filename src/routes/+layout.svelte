@@ -8,7 +8,8 @@
 
 	let { children }: LayoutProps = $props();
 
-	const crumb = $derived(page.params.slug ? findTool(page.params.slug)?.title : undefined);
+	// A tool with its own route has no slug param, so fall back to the route's path.
+	const crumb = $derived(findTool(page.params.slug ?? page.route.id?.slice(1) ?? '')?.title);
 </script>
 
 <svelte:head>

@@ -43,6 +43,13 @@ export const tools: Tool[] = [
 		date: '2026-10-26',
 		summary:
 			'Draw shaded, hatched or stippled cubes, cylinders and spheres on an isometric grid and export SVG or PNG.'
+	},
+	{
+		slug: 'snowboard-designs',
+		title: 'Snowboard Designs',
+		date: '2026-12-23',
+		summary:
+			'Browse splitboard top sheet designs as print sheets, on the template, cut out and in ascend mode.'
 	}
 ];
 
