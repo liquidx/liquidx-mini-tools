@@ -260,6 +260,8 @@
 	.views {
 		display: grid;
 		grid-template-columns: 400fr 400fr 400fr 480fr;
+		/* Keeps the drawings level when only some captions wrap. */
+		align-items: end;
 		gap: 16px;
 	}
 	.views.blank {
@@ -328,7 +330,6 @@
 		.views {
 			display: flex;
 			flex-wrap: wrap;
-			align-items: flex-end;
 			gap: 32px 12px;
 		}
 		figure {
