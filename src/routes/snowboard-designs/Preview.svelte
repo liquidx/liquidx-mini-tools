@@ -70,7 +70,9 @@
 		let stale = false;
 
 		const paint = (image?: HTMLImageElement) => {
-			const ctx = canvas.getContext('2d');
+			// This keeps the drawing on the CPU. Some phone GPUs (seen on a Nothing Phone 3a) drop
+			// whole shapes when they are clipped and multiplied over the wood.
+			const ctx = canvas.getContext('2d', { willReadFrequently: true });
 			if (stale || !ctx) return;
 			// Setting the size clears the canvas, so do it in the same step as drawing.
 			if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
