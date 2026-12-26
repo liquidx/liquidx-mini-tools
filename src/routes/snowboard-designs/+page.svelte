@@ -9,7 +9,14 @@
 
 	const BLANK = 'blank';
 
+	/** How the boards in the picker are shown. */
+	const layouts: { view: View; name: string }[] = [
+		{ view: 'cutout', name: 'snowboard' },
+		{ view: 'ascend', name: 'splitboard' }
+	];
+
 	let selected = $state(designs[0].id);
+	let layout = $state<View>('cutout');
 	let fade = $state(true);
 	let showWood = $state(true);
 	let showHoles = $state(true);
@@ -54,14 +61,27 @@
 	</p>
 </header>
 
+<div class="picker-head">
+	<span aria-hidden="true">design</span>
+	<fieldset class="layouts">
+		<legend class="sr-only">show designs as</legend>
+		{#each layouts as { view, name } (view)}
+			<label>
+				<input type="radio" name="layout" value={view} bind:group={layout} />
+				{name}
+			</label>
+		{/each}
+	</fieldset>
+</div>
+
 <fieldset class="picker">
-	<legend>design</legend>
+	<legend class="sr-only">design</legend>
 	{#each [...designs, undefined] as option (option?.id ?? BLANK)}
 		{@const id = option?.id ?? BLANK}
 		<label class="option">
 			<input type="radio" name="design" value={id} bind:group={selected} />
-			<span class="thumb">
-				<Preview design={option} view="cutout" label="" {fade} {showWood} />
+			<span class="thumb {layout}">
+				<Preview design={option} view={layout} label="" {fade} {showWood} />
 			</span>
 			<span class="name">{option?.name ?? 'Blank template'}</span>
 		</label>
@@ -175,10 +195,45 @@
 		grid-template-columns: repeat(8, minmax(0, 1fr));
 		gap: 8px;
 	}
-	.picker legend {
+	.picker-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 		margin-bottom: 12px;
 		font-size: var(--text-small);
 		color: var(--color-text-label);
+	}
+	.layouts {
+		display: flex;
+	}
+	.layouts label {
+		position: relative;
+		display: flex;
+		align-items: center;
+		padding: 6px 12px;
+		border: 1px solid var(--color-line-control);
+		color: var(--color-text-ui);
+		cursor: pointer;
+	}
+	.layouts label + label {
+		margin-left: -1px;
+	}
+	.layouts input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.layouts label:has(:checked) {
+		z-index: 1;
+		border-color: var(--color-accent);
+		background: var(--color-accent-tint);
+		color: var(--color-accent);
+	}
+	.layouts label:has(:focus-visible) {
+		z-index: 2;
+		outline: 1px solid var(--color-accent);
+		outline-offset: 2px;
 	}
 	.option {
 		position: relative;
@@ -211,7 +266,12 @@
 	}
 	.thumb {
 		width: 64px;
+		flex-shrink: 0;
 		margin-bottom: 4px;
+	}
+	/* The split sheet is 480 mm wide rather than 400, so this keeps the boards the same size. */
+	.thumb.ascend {
+		width: 76.8px;
 	}
 	.name {
 		font-size: var(--text-small);
@@ -338,7 +398,8 @@
 		figure.ascend {
 			width: calc((100% - 12px) * 480 / 880);
 		}
-		.toggles label {
+		.toggles label,
+		.layouts label {
 			min-height: 44px;
 		}
 	}
