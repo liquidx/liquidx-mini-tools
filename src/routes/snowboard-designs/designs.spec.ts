@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { designs, FADE_STOPS, FINAL_ID } from './designs.ts';
+import { designs, FADE_STOPS } from './designs.ts';
 import { HOLES } from './template.ts';
 
 describe('snowboard designs', () => {
-	it('has unique ids and includes the final design', () => {
+	it('has unique ids', () => {
 		const ids = designs.map((d) => d.id);
 		expect(new Set(ids).size).toBe(ids.length);
-		expect(ids).toContain(FINAL_ID);
 	});
 
 	it('only refers to gradients that exist', () => {

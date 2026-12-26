@@ -25,9 +25,6 @@ export type Design = {
 
 export const designs: Design[] = data;
 
-/** The design chosen for printing. */
-export const FINAL_ID = 'lines-45-high';
-
 /** Opacity left at the tail once a line has faded. */
 const TAIL_OPACITY = 0.2;
 

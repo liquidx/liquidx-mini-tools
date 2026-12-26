@@ -2,14 +2,14 @@
 	import { tick } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Board from './Board.svelte';
-	import { designs, FINAL_ID } from './designs.ts';
+	import { designs } from './designs.ts';
 	import { download, svgFile } from './export.ts';
 	import Preview from './Preview.svelte';
 	import { views, type View } from './views.ts';
 
 	const BLANK = 'blank';
 
-	let selected = $state(FINAL_ID);
+	let selected = $state(designs[0].id);
 	let fade = $state(true);
 	let showWood = $state(true);
 	let showHoles = $state(true);
@@ -64,7 +64,6 @@
 				<Preview design={option} view="cutout" label="" {fade} {showWood} />
 			</span>
 			<span class="name">{option?.name ?? 'Blank template'}</span>
-			{#if id === FINAL_ID}<span class="final">final</span>{/if}
 		</label>
 	{/each}
 </fieldset>
@@ -220,10 +219,6 @@
 		text-transform: lowercase;
 		color: var(--color-text-ui);
 	}
-	.final {
-		font-size: var(--text-meta);
-		color: var(--color-accent);
-	}
 
 	.bar {
 		display: flex;
@@ -329,10 +324,18 @@
 		.head {
 			padding: 48px 0 40px;
 		}
-		.views,
-		.views.blank {
-			grid-template-columns: 1fr 1fr;
+		/* Two to a row, still all at one scale: a row fits a 400 mm and a 480 mm drawing. */
+		.views {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-end;
 			gap: 32px 12px;
+		}
+		figure {
+			width: calc((100% - 12px) * 400 / 880);
+		}
+		figure.ascend {
+			width: calc((100% - 12px) * 480 / 880);
 		}
 		.toggles label {
 			min-height: 44px;
