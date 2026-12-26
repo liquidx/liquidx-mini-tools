@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Board from './Board.svelte';
 	import { designs, FINAL_ID } from './designs.ts';
 	import { download, svgFile } from './export.ts';
+	import Preview from './Preview.svelte';
 	import { views, type View } from './views.ts';
 
 	const BLANK = 'blank';
@@ -14,7 +16,9 @@
 	let showGrid = $state(true);
 	let failed = $state<View>();
 
-	const drawings: Partial<Record<View, SVGSVGElement>> = $state({});
+	// The SVG only exists while a download is being made. The page itself shows canvases.
+	let exporting = $state<View>();
+	let svg = $state<SVGSVGElement>();
 
 	const design = $derived(designs.find((d) => d.id === selected));
 	const name = $derived(design?.name ?? 'Blank template');
@@ -25,13 +29,17 @@
 	const shownViews = $derived(design ? views : views.filter((v) => v.id !== 'print'));
 
 	async function save(view: View) {
-		const svg = drawings[view];
-		if (!svg) return;
+		if (exporting) return;
+		const filename = `splitboard-${selected}-${view}.svg`;
 		failed = undefined;
+		exporting = view;
 		try {
-			download(await svgFile(svg), `splitboard-${selected}-${view}.svg`);
+			await tick();
+			if (svg) download(await svgFile(svg), filename);
 		} catch {
 			failed = view;
+		} finally {
+			exporting = undefined;
 		}
 	}
 </script>
@@ -53,7 +61,7 @@
 		<label class="option">
 			<input type="radio" name="design" value={id} bind:group={selected} />
 			<span class="thumb">
-				<Board design={option} view="cutout" label="" {fade} {showWood} />
+				<Preview design={option} view="cutout" label="" {fade} {showWood} />
 			</span>
 			<span class="name">{option?.name ?? 'Blank template'}</span>
 			{#if id === FINAL_ID}<span class="final">final</span>{/if}
@@ -84,7 +92,7 @@
 					<span>{view.note}</span>
 				</figcaption>
 				<div class="paper">
-					<Board
+					<Preview
 						{design}
 						view={view.id}
 						label="{name}, {view.name}"
@@ -92,7 +100,6 @@
 						{showWood}
 						{showHoles}
 						{showGrid}
-						bind:svg={drawings[view.id]}
 					/>
 				</div>
 				<Button size="sm" onclick={() => save(view.id)} aria-label="Download {view.name} as SVG">
@@ -105,6 +112,21 @@
 		{/each}
 	</div>
 </section>
+
+{#if exporting}
+	<div hidden>
+		<Board
+			{design}
+			view={exporting}
+			label="{name}, {exporting}"
+			{fade}
+			{showWood}
+			{showHoles}
+			{showGrid}
+			bind:svg
+		/>
+	</div>
+{/if}
 
 <section class="notes" aria-labelledby="notes">
 	<h2 id="notes">dimensions</h2>

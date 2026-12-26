@@ -1,5 +1,6 @@
 <!--
-	One drawing of the board, as a single self-contained SVG in millimetres.
+	One drawing of the board, as a single self-contained SVG in millimetres, for downloads.
+	The page shows Preview.svelte instead, which draws the same thing in draw.ts.
 	print = artwork only · template = artwork over wood with outline, holes and grid ·
 	cutout = trimmed to the board · ascend = halves swapped for climbing.
 	Leave `design` out for the blank template.
